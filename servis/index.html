@@ -78,13 +78,13 @@ footer{color:var(--mute);font-size:13px;padding:0 0 40px}
 <header><div class="wrap">
   <div class="mark">K</div>
   <div><div class="logo">Koloni</div><div class="sub">Akıllı servis rotaları · karınca kolonisi optimizasyonu · DevFest Bursa 2026 ideathon önerisi</div></div>
-  <span class="pill">Demo · sentetik harita ve adresler</span>
+  <span class="pill">Demo · Bursa haritası, sentetik adresler</span>
 </div></header>
 
 <main class="wrap grid">
   <section class="card">
     <div class="maphead"><h2>Sabah servis planı</h2><span class="hint">Haritaya tıkla: yeni personel adresi ekle</span></div>
-    <svg id="map" viewBox="0 0 200 130" role="img" aria-label="Servis rotaları haritası"></svg>
+    <svg id="map" viewBox="0 0 200 98.86" role="img" aria-label="Bursa servis rotaları haritası"></svg>
     <div class="legend" id="legend"></div>
   </section>
 
@@ -110,7 +110,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 40px}
 
     <h3>Kısıtlar</h3>
     <label class="w"><span>Araç kapasitesi</span><input type="range" id="cap" min="14" max="27" value="18"><output id="oCap">18</output></label>
-    <label class="w"><span>Azami yolculuk</span><input type="range" id="maxt" min="35" max="75" step="5" value="55"><output id="oMax">55 dk</output></label>
+    <label class="w"><span>Azami yolculuk</span><input type="range" id="maxt" min="45" max="90" step="5" value="60"><output id="oMax">60 dk</output></label>
     <label class="chk"><input type="checkbox" id="pher" checked> Feromon izlerini göster</label>
 
     <h3>Araçlar</h3>
@@ -136,17 +136,21 @@ Kısıt            durak yükü ≤ koltuk,  ilk binenin yolculuğu ≤ azami s�
     <div><b>Vardiya ve trafik</b><span>Sabah ve akşam vardiyası için ayrı plan. Saatlik trafik verisiyle süre kısıtı gerçekçileşir.</span></div>
   </div>
 </div></section>
-<footer class="wrap">DevFest Bursa 2026 ideathonu için hazırlanmış demodur. Harita şematiktir, adresler sentetiktir, mesafe düz çizgi × 1,3 yol katsayısıyla hesaplanır.</footer>
+<footer class="wrap">DevFest Bursa 2026 ideathonu için hazırlanmış demodur. Harita © OpenStreetMap katkıcıları (ODbL), koyu temaya çevrildi. Adresler sentetiktir, semt merkezleri gerçektir. Mesafe düz çizgi × 1,3 yol katsayısı, ortalama hız 40 km/sa.</footer>
 <div class="toast" id="toast"></div>
 
 <script>
 {
 const mul=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const WK=20,HK=13,SC=10,ROAD=1.3,SPEED=32/60,DWELL=1,WALK=.6,VEH=15,RHO=.1,ALPHA=1,BETA=3,ANTS=20,M=400,K=30;
+// OpenStreetMap karoları, zoom 12: bursa.jpg'nin Web Mercator piksel sınırları
+const WORLD=256*2**12,PX0=608174,PY0=395788,PX1=609485,PY1=396436,KMPP=40075.016686*Math.cos(40.225*Math.PI/180)/WORLD;
+const geo=(lat,lon)=>{const r=lat*Math.PI/180;return {x:((lon+180)/360*WORLD-PX0)*KMPP,y:((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*WORLD-PY0)*KMPP}};
+const WK=(PX1-PX0)*KMPP,HK=(PY1-PY0)*KMPP,SC=200/WK,ROAD=1.3,SPEED=40/60,DWELL=1,WALK=.6,VEH=15,RHO=.1,ALPHA=1,BETA=3,ANTS=20,M=400,K=30;
 const COLORS=['#F2B632','#5BC0EB','#E5664D','#7BC47F','#B39DDB','#F49AC2','#9FD8CB','#FFD6A5'];
-const DEPOT={x:9.4,y:7.6};
-const AREAS=[{n:'Görükle',x:2.6,y:9.6,s:.9,k:9},{n:'Nilüfer',x:5.8,y:10,s:.9,k:12},{n:'Mudanya yolu',x:6.6,y:2.4,s:.8,k:6},{n:'Osmangazi',x:11.2,y:3.8,s:1,k:13},{n:'Yıldırım',x:14.8,y:6,s:.9,k:12},{n:'Gürsu',x:18,y:3.2,s:.7,k:7},{n:'Kestel',x:17.4,y:10.4,s:.8,k:6}];
-let CAP=18,MAXT=55;
+const DEPOT=geo(40.2400,28.9587);
+const AREAS=[['Görükle',40.2319,28.8395,.9,9],['Ataevler',40.2197,28.9574,.7,9],['Emek',40.2570,28.9526,.7,7],['Osmangazi',40.1880,29.0600,.9,12],['Yıldırım',40.1924,29.1607,.9,11],['Gürsu',40.2176,29.1936,.6,6],['Kestel',40.2008,29.2129,.6,6],['Demirtaş',40.2721,29.0942,.7,5]]
+  .map(([n,lat,lon,s,k])=>({n,...geo(lat,lon),s,k}));
+let CAP=18,MAXT=60;
 const $=i=>document.getElementById(i);
 const fmt=(x,d=1)=>x.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
 const cx=x=>Math.max(.3,Math.min(WK-.3,x)),cy=y=>Math.max(.3,Math.min(HK-.3,y));
@@ -278,20 +282,18 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let PR,col=Colony(1),manual,busy=false,showP=true,ms=0,iters=0,flash=new Set();
 function draw(){
   const pr=PR,S=SC,best=col.best||[];let h='';
-  for(let x=0;x<=WK;x+=2)h+=`<line x1="${x*S}" y1="0" x2="${x*S}" y2="${HK*S}" stroke="#222220" stroke-width=".3"/>`;
-  for(let y=0;y<=HK;y+=2)h+=`<line x1="0" y1="${y*S}" x2="${WK*S}" y2="${y*S}" stroke="#222220" stroke-width=".3"/>`;
-  for(const a of AREAS)h+=`<text x="${a.x*S}" y="${(a.y-a.s*1.6)*S}" fill="#5d5a53" font-size="3.6" text-anchor="middle" font-family="DM Sans">${a.n}</text>`;
+  h+=`<image href="bursa.jpg" x="0" y="0" width="${WK*S}" height="${HK*S}" preserveAspectRatio="none"/>`;
   if(showP){const span=col.tmax-col.tmin||1;
     for(let i=0;i<pr.n;i++)for(let j=i+1;j<pr.n;j++){const v=(col.tau[pr.ids[i]*M+pr.ids[j]]-col.tmin)/span;if(v<.08)continue;
       h+=`<line x1="${pr.P[i].x*S}" y1="${pr.P[i].y*S}" x2="${pr.P[j].x*S}" y2="${pr.P[j].y*S}" stroke="#F2B632" stroke-opacity="${(v*.35).toFixed(2)}" stroke-width="${(.3+v*.9).toFixed(2)}"/>`}}
   const owner={};
   best.forEach((r,ri)=>{const pts=[DEPOT,...r.map(id=>pr.P[pr.ix[id]])].map(p=>`${(p.x*S).toFixed(1)},${(p.y*S).toFixed(1)}`).join(' ');
     h+=`<polyline points="${pts}" fill="none" stroke="${COLORS[ri%COLORS.length]}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`;r.forEach(id=>owner[id]=ri)});
-  for(const p of people)h+=`<circle cx="${p.x*S}" cy="${p.y*S}" r=".55" fill="#8a867d"/>`;
+  for(const p of people)h+=`<circle cx="${p.x*S}" cy="${p.y*S}" r=".5" fill="#d8d3c8"/>`;
   for(const s of stops){const c=owner[s.id]!==undefined?COLORS[owner[s.id]%COLORS.length]:'#888';
     h+=`<circle cx="${s.x*S}" cy="${s.y*S}" r="${(1.3+s.ppl.length*.18).toFixed(2)}" fill="${c}" stroke="#111110" stroke-width=".5"/>`;
     if(flash.has(s.id))h+=`<circle cx="${s.x*S}" cy="${s.y*S}" r="4" fill="none" stroke="#F4F2EC" stroke-width=".6"/>`}
-  h+=`<rect x="${DEPOT.x*S-3}" y="${DEPOT.y*S-3}" width="6" height="6" rx="1.4" fill="#F4F2EC"/><text x="${DEPOT.x*S}" y="${DEPOT.y*S+8}" fill="#F4F2EC" font-size="3.8" font-weight="700" text-anchor="middle" font-family="DM Sans">Fabrika · OSB</text>`;
+  h+=`<rect x="${DEPOT.x*S-3}" y="${DEPOT.y*S-3}" width="6" height="6" rx="1.4" fill="#F4F2EC"/><text x="${DEPOT.x*S}" y="${DEPOT.y*S-4.5}" fill="#F4F2EC" stroke="#111110" stroke-width=".8" paint-order="stroke" font-size="3.6" font-weight="700" text-anchor="middle" font-family="DM Sans">Fabrika · Bursa OSB</text>`;
   svg.innerHTML=h;
 }
 function stats(){
@@ -300,7 +302,7 @@ function stats(){
   const dk=Math.round((m.km-e.km)/m.km*100);
   $('vs').innerHTML=`Elle planlama (hep en yakın durağa): ${m.veh} araç · ${fmt(m.km)} km. Koloni: <b>${e.veh} araç · ${fmt(e.km)} km</b>, mesafe <b>%${dk}</b> daha kısa.`;
   $('routes').innerHTML=col.best.map((r,i)=>`<div><i style="background:${COLORS[i%COLORS.length]}"></i><span>Araç ${i+1} · ${r.length} durak · ${e.rs[i].l}/${CAP} kişi</span><span>${fmt(e.rs[i].d)} km · ${Math.round(e.rs[i].ride)} dk</span></div>`).join('');
-  $('legend').innerHTML=`<span><i style="background:#F4F2EC"></i>Fabrika</span><span><i style="background:#8a867d;border-radius:50%"></i>Personel adresi (${tot})</span><span><i style="background:${COLORS[0]};border-radius:50%"></i>Durak (${stops.length}), renk = araç</span>${showP?'<span><i style="background:rgba(242,182,50,.35)"></i>Feromon izi</span>':''}`;
+  $('legend').innerHTML=`<span><i style="background:#F4F2EC"></i>Fabrika</span><span><i style="background:#d8d3c8;border-radius:50%"></i>Personel adresi (${tot})</span><span><i style="background:${COLORS[0]};border-radius:50%"></i>Durak (${stops.length}), renk = araç</span>${showP?'<span><i style="background:rgba(242,182,50,.35)"></i>Feromon izi</span>':''}<span style="margin-left:auto">Harita © OpenStreetMap katkıcıları</span>`;
   const hs=col.hist;if(hs.length>1){const mx=Math.max(...hs),mn=Math.min(...hs),r=mx-mn||1;
     $('spark').innerHTML=`<polyline points="${hs.map((v,i)=>`${(i/(hs.length-1)*300).toFixed(1)},${(4+(v-mn)/r*48).toFixed(1)}`).join(' ')}" fill="none" stroke="#F2B632" stroke-width="2" vector-effect="non-scaling-stroke"/>`}
   $('it').textContent=`${iters} iterasyon · ${ANTS} karınca`;$('ms').textContent=`${fmt(ms,0)} ms hesap`;

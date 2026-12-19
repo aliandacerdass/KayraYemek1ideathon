@@ -20,4 +20,4 @@ DevFest Bursa 2026 ideathonu, akıllı servis rotaları: personel servis güzerg
 - `servis/sunum.html`: 5 slayt
 - `servis/SUNUM.md`: konuşma metni ve jüri soruları
 
-Yöntem: MAX-MIN karınca sistemi. Adres değişince yeni durak hemen en ucuz yere eklenir, koloni eski feromon hafızasıyla devam eder. Harita şematiktir, adresler sentetiktir.
+Yöntem: MAX-MIN karınca sistemi. Adres değişince yeni durak hemen en ucuz yere eklenir, koloni eski feromon hafızasıyla devam eder. Harita © OpenStreetMap katkıcıları (ODbL), adresler sentetiktir.
