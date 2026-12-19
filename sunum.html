@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menü Şefi · Sunum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111110;--card:#1b1b19;--line:#2f2e2a;--ink:#F4F2EC;--mute:#a9a59b;--gold:#F2B632;--bad:#E5664D}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:clamp(17px,1.6vw,24px)/1.45 'DM Sans',system-ui,sans-serif}
+.deck{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}
+section{height:100vh;scroll-snap-align:start;padding:6vh 7vw;display:flex;flex-direction:column;justify-content:center;gap:3vh;position:relative}
+h1,h2,h3,.big{font-family:Nunito,system-ui,sans-serif;font-weight:900;margin:0;line-height:1.05}
+h1{font-size:clamp(44px,7vw,104px)}
+h2{font-size:clamp(30px,4.2vw,60px);max-width:22ch}
+h3{font-size:clamp(20px,2vw,30px);color:var(--gold);margin-bottom:.4em}
+p{margin:0;max-width:60ch}
+.mute{color:var(--mute)}
+.gold{color:var(--gold)}
+.mark{width:64px;height:64px;border-radius:18px;background:var(--gold);color:#111110;display:grid;place-items:center;font:900 36px Nunito}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2.4vw}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.2em}
+.box p{color:var(--mute)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2.4vw}
+.big{font-size:clamp(48px,6.5vw,96px);color:var(--gold)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1em;font-size:clamp(13px,1.25vw,19px);overflow-x:auto;margin:0}
+.flow{display:flex;gap:1vw;flex-wrap:wrap;align-items:center;font-family:Nunito;font-weight:900;font-size:clamp(22px,2.6vw,38px)}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.3em .7em}
+.flow i{font-style:normal;color:var(--gold)}
+a.btn{display:inline-block;background:var(--gold);color:#111110;text-decoration:none;font:800 clamp(18px,1.6vw,24px) Nunito;border-radius:14px;padding:.6em 1.2em;align-self:flex-start}
+.foot{position:absolute;left:7vw;right:7vw;bottom:3vh;display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+ul{margin:0;padding-left:1.1em;max-width:60ch}li{margin:.3em 0}
+li b{color:var(--ink)}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.6vw}
+.road div{border-top:4px solid var(--gold);background:var(--card);border-radius:0 0 16px 16px;padding:1em}
+.road b{font-family:Nunito;font-weight:900;font-size:1.15em;display:block}
+.road span{color:var(--mute)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section>
+  <div class="mark">M</div>
+  <h1>Menü Şefi</h1>
+  <p style="font-size:1.25em">Alternatif menüyü kişiye, günün menüsüne ve mutfaktaki stoka göre <span class="gold">her seçimde yeniden dengeleyen</span> karar motoru.</p>
+  <p class="mute">Kayra Yemek · DevFest Bursa 2026 ideathon · Soru 2</p>
+  <div class="foot"><span>Ali Andaç Erdaş</span><span>→ ile ilerle</span></div>
+</section>
+
+<section>
+  <h2>Bugünkü alternatif listesi kişiyi de mutfağı da tanımıyor.</h2>
+  <div class="cols">
+    <div class="box"><h3>Tekrar</h3><p>Dün verilen yemek bugün alternatif olarak yeniden çıkar.</p></div>
+    <div class="box"><h3>Uyumsuzluk</h3><p>Mercimek çorbasının yanına kuru fasulye, pilavın yanına mantı.</p></div>
+    <div class="box"><h3>Yığılma</h3><p>Herkes aynı alternatifi seçer. Biri öğlen biter, diğeri artar ve fire olur.</p></div>
+    <div class="box"><h3>Taşıma yemek</h3><p>Termobox sabah yola çıkar. Öğlen ek üretim yok, porsiyon sayısı sabah kesinleşir.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Önce kuralla ele, sonra puanla, her seçimde yeniden dengele.</h2>
+  <div class="flow"><span>Ele</span><i>→</i><span>Puanla</span><i>→</i><span>Dengele</span><i>→</i><span>Öğren</span></div>
+  <ul>
+    <li><b>Ele:</b> son 5 iş günü tekrarı, aynı gün grup çakışması, alerji, diyet, helal. Puanla telafi edilmez.</li>
+    <li><b>Puanla:</b> dört ölçü, ağırlıkları planlama ekibi ayarlar. Her öneri "neden" cümlesiyle gelir.</li>
+    <li><b>Dengele:</b> dolmaya yaklaşan yemeğin puanı düşer, tükenen listede görünmez.</li>
+    <li><b>Öğren:</b> "istemem" sebebi tek dokunuş. Yeni çalışan bölüm ortalamasıyla başlar.</li>
+  </ul>
+  <pre>Skor = w₁·Tercih + w₂·Uyum + w₃·Maliyet + w₄·Talep dengesi
+Talep dengesi = kalan porsiyon / hazırlanan porsiyon</pre>
+</section>
+
+<section>
+  <h2>Aynı memnuniyet, daha az fire, kimse eli boş dönmüyor.</h2>
+  <div class="nums">
+    <div><div class="big">53 → 0</div><p class="mute">seçtiği yemeği alamayan çalışan</p></div>
+    <div><div class="big">−%66</div><p class="mute">artan porsiyon maliyeti (fire)</p></div>
+    <div><div class="big">%80</div><p class="mute">tercih uyumu, iki yöntemde de aynı</p></div>
+  </div>
+  <p class="mute">Sentetik simülasyon: 500 çalışan, yarısı alternatife geçer, 280 porsiyon hazır. Karşılaştırma: sabah hesaplanan kişisel liste (stok ve talep dengesi yok).</p>
+  <a class="btn" href="index.html">Canlı demoyu aç</a>
+</section>
+
+<section>
+  <h2>Kayra için: mevcut müşteri portalına bir modül, 4 haftalık pilot.</h2>
+  <div class="road">
+    <div><b>Pilot · 4 hafta</b><span>Tek kurum, mevcut seçim kayıtları. Ölçü: fire, tükenme, memnuniyet.</span></div>
+    <div><b>Tahmin</b><span>Bir gün önceki ön seçim ve geçmiş veriden yarının porsiyon planı. Termobox doğru sayıyla yola çıkar.</span></div>
+    <div><b>Ölçek</b><span>Tüm kurumlar ve uydu mutfaklar, tedarik siparişine bağlanır.</span></div>
+  </div>
+  <p>İhtiyacımız: <span class="gold">bir kurumun son 3 aylık menü ve seçim kaydı.</span></p>
+  <div class="foot"><span>Menü Şefi · Kayra Yemek</span><span>Teşekkürler</span></div>
+</section>
+
+</main>
+<script>
+{
+const deck=document.getElementById('deck'),S=[...deck.children];
+const go=d=>{const h=deck.clientHeight,i=Math.round(deck.scrollTop/h)+d;S[Math.max(0,Math.min(S.length-1,i))].scrollIntoView({behavior:'smooth'})};
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
+}
+</script>
+</body>
+</html>

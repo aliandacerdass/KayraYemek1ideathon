@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menü Şefi · Akıllı alternatif menü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111110;--card:#1b1b19;--card2:#232320;--line:#2f2e2a;--ink:#F4F2EC;--mute:#a9a59b;--gold:#F2B632;--ok:#7BC47F;--bad:#E5664D}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.logo,.score{font-family:Nunito,system-ui,sans-serif;font-weight:900;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:10px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--gold);display:grid;place-items:center;color:#111110;font:900 17px Nunito}
+.logo{font-size:22px}
+.sub{color:var(--mute);font-size:14px}
+.pill{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.today{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.today b{font-family:Nunito;font-weight:900;font-size:18px}
+.day{display:flex;flex-wrap:wrap;gap:8px}
+.day span,.past span{border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px}
+.day span.main{border-color:var(--gold);color:var(--gold)}
+.past{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute);font-size:14px}
+.past span{color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;padding:22px 0 40px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card>h2{font-size:22px;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs button{background:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;font-size:14px}
+.tabs button.on{background:var(--gold);color:#111110;border-color:var(--gold);font-weight:700}
+.note{color:var(--mute);font-size:14px;margin:0 0 16px}
+.instead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.instead h3{font-size:20px}.instead span{color:var(--mute);font-size:14px}
+.alts{display:grid;gap:12px}
+.alt{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;transition:border-color .3s}
+.alt.best{border-color:var(--gold)}
+.alt .top{display:flex;gap:12px;align-items:flex-start}
+.alt h4{font-size:19px}
+.badge{display:inline-block;margin-left:8px;font:700 12px 'DM Sans';background:var(--gold);color:#111110;border-radius:99px;padding:2px 8px;vertical-align:middle}
+.price{color:var(--mute);font-size:14px}
+.score{margin-left:auto;font-size:30px;color:var(--gold);text-align:right}
+.score small{display:block;font:500 12px 'DM Sans';color:var(--mute)}
+.why{margin:8px 0 12px;font-size:15px}
+.ind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ind div{background:var(--bg);border-radius:10px;padding:8px}
+.ind small{display:block;color:var(--mute);font-size:12px}
+.ind b{font-size:15px}
+.g{color:var(--ok)}.r{color:var(--bad)}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btns button{min-height:44px;border-radius:12px;padding:0 18px;border:1px solid var(--line);background:none}
+.btns .pick{background:var(--gold);color:#111110;border-color:var(--gold);font-weight:700}
+.nos[hidden]{display:none}
+.nos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.nos button{border:1px dashed var(--mute);background:none;border-radius:99px;padding:6px 12px;min-height:40px;font-size:14px}
+.more{color:var(--mute);font-size:14px;margin:12px 0 0}
+details{margin-top:14px;color:var(--mute);font-size:14px}
+summary{cursor:pointer;min-height:32px}
+details ul{margin:6px 0 0;padding-left:18px}
+details li b{color:var(--ink);font-weight:500}
+.kit h3{font-size:16px;margin:18px 0 10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.presets button{background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px;font-size:13px}
+.w{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:14px}
+.w input{accent-color:var(--gold);width:100%;height:32px}
+.w output{text-align:right;color:var(--gold);font-weight:700}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:4px 10px;font-size:14px;margin-bottom:8px}
+.bar{grid-column:1/-1;height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .15s}
+.bar i.low{background:var(--bad)}
+.st span:last-of-type{text-align:right;color:var(--mute)}
+.run{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.run button{min-height:48px;border-radius:12px;padding:0 18px;border:1px solid var(--line);background:none}
+.run .go{background:var(--gold);color:#111110;border:0;font:800 16px Nunito;flex:1}
+.prog{color:var(--mute);font-size:14px;margin-top:8px;min-height:21px}
+.cmp{margin-top:14px}
+.cmp .head{font-size:17px;margin:0 0 12px;line-height:1.4}
+.cmp .head b{color:var(--gold)}
+.c{margin-bottom:12px;font-size:14px}
+.c .l{display:flex;justify-content:space-between;color:var(--mute)}
+.c .row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin-top:4px}
+.c .row i{display:block;height:10px;border-radius:99px;background:var(--mute)}
+.c .row.m i{background:var(--gold)}
+.c .row b{text-align:right;font-weight:500}
+.how{border-top:1px solid var(--line);padding:40px 0}
+.how h2{font-size:clamp(26px,3.5vw,36px);margin-bottom:22px;max-width:28ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.cols h3{font-size:19px;color:var(--gold);margin-bottom:6px}
+.cols p{margin:0;color:var(--mute)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto;font-size:14px;margin:22px 0 0;color:var(--ink)}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:22px}
+.road div{border-top:3px solid var(--gold);background:var(--card);border-radius:0 0 14px 14px;padding:14px}
+.road b{display:block;font-family:Nunito;font-weight:900;font-size:17px}
+.road span{color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:13px;padding:0 0 40px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#111110;border-radius:12px;padding:10px 16px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.pill{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="mark">M</div>
+  <div><div class="logo">Menü Şefi</div><div class="sub">Kayra Yemek için akıllı alternatif menü · DevFest Bursa 2026 ideathon önerisi</div></div>
+  <span class="pill">Demo · sentetik veri</span>
+</div></header>
+
+<div class="wrap today">
+  <div><b>Cuma, 12 Haziran</b></div>
+  <div class="day" id="day"></div>
+  <div class="past">Son 4 gün: <span id="past" style="display:contents"></span></div>
+</div>
+
+<main class="wrap grid">
+  <section class="card emp">
+    <h2>Çalışan ekranı</h2>
+    <div class="tabs" id="prof"></div>
+    <p class="note" id="pnote"></p>
+    <div class="instead"><h3>Izgara Tavuk yerine</h3><span id="cnt"></span></div>
+    <div class="alts" id="alts"></div>
+    <p class="more" id="more"></p>
+    <details id="elim"><summary id="esum"></summary><ul id="elist"></ul></details>
+  </section>
+
+  <aside class="card kit">
+    <h2>Mutfak ve planlama</h2>
+    <h3>Karar ağırlıkları</h3>
+    <div class="presets" id="pre"></div>
+    <div id="ws"></div>
+    <h3>Alternatif stoku (porsiyon)</h3>
+    <div id="stock"></div>
+    <div class="run"><button class="go" id="sim">500 çalışanı simüle et</button><button id="rst">Sıfırla</button></div>
+    <div class="prog" id="prog"></div>
+    <div class="cmp" id="cmp"></div>
+  </aside>
+</main>
+
+<section class="how"><div class="wrap">
+  <h2>Önce kuralla ele, sonra puanla, her seçimde yeniden dengele.</h2>
+  <div class="cols">
+    <div><h3>Ele</h3><p>Son 5 iş gününde verilen yemek, günün menüsüyle çakışan grup (mercimek çorbası + bakliyat), diyet, alerji ve helal kuralı. Kural ihlali puanla telafi edilmez.</p></div>
+    <div><h3>Puanla</h3><p>Kalan adaylar dört ölçüyle puanlanır. Ağırlıkları planlama ekibi kaydırıcıyla ayarlar. Her öneri "neden" cümlesiyle gelir.</p></div>
+    <div><h3>Dengele</h3><p>Taşıma yemekte öğlen ek üretim yok: sabah sevk edilen porsiyon sabittir. Her seçimde kalan porsiyon güncellenir. Dolmaya yaklaşan yemeğin puanı düşer, sıra kendiliğinden kayar. Tükenen yemek listede görünmez.</p></div>
+    <div><h3>Öğren</h3><p>"İstemem" sebebi tek dokunuşla alınır. Yeni çalışan bölüm ortalamasıyla başlar, ilk haftada kişiselleşir.</p></div>
+  </div>
+  <pre>Skor = w₁·Tercih + w₂·Uyum + w₃·Maliyet + w₄·Talep dengesi      (Σw = 1)
+Tercih        = profil[protein grubu] + öğrenilen düzeltme − hafiflik × ağırlık
+Uyum          = 1 − aynı protein cezası − çift karbonhidrat cezası
+Maliyet       = 0,5 − (alternatif maliyeti − ana yemek maliyeti) / ana yemek maliyeti
+Talep dengesi = kalan porsiyon / hazırlanan porsiyon</pre>
+  <div class="road">
+    <div><b>Pilot · 4 hafta</b><span>Tek kurum, mevcut seçim kayıtları. Ölçü: fire, tükenme, memnuniyet.</span></div>
+    <div><b>Tahmin</b><span>Taşıma yemekte termobox yola çıkmadan önce: bir gün önceki ön seçim + geçmiş veriden porsiyon planı. Vardiya, izin, hava durumu girdisi.</span></div>
+    <div><b>Ölçek</b><span>Tüm kurumlar ve uydu mutfaklar. Müşteri portalına modül olarak eklenir, tedarik siparişine bağlanır.</span></div>
+  </div>
+</div></section>
+<footer class="wrap">Bu sayfa DevFest Bursa 2026 ideathonu için hazırlanmış bir demodur. Menü, maliyet, profil ve simülasyon verileri sentetiktir.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const MAIN={n:'Izgara Tavuk',g:'tavuk',cost:95};
+const DAY=[['Mercimek Çorbası'],['Izgara Tavuk','main'],['Şehriyeli Pilav'],['Cacık']];
+const PAST=[['Pzt','Etli Kuru Fasulye'],['Sal','Tavuk Sote'],['Çar','Karnıyarık'],['Per','Hünkar Beğendi']];
+const GL={et:'kırmızı et',tavuk:'tavuk',sebze:'sebze',balik:'balık',hamur:'hamur işi',bakliyat:'bakliyat'};
+// cap: mutfağın bugün hazırladığı alternatif porsiyonu (0 = hazırlanmadı)
+const D=[
+  {id:'kofte',n:'Soslu Köfte',g:'et',cost:88,price:150,cap:70,al:['gluten'],veg:0,heavy:.7},
+  {id:'baget',n:'Fırında Tavuk Baget',g:'tavuk',cost:74,price:155,cap:60,al:[],veg:0,heavy:.5},
+  {id:'guvec',n:'Sebze Güveç',g:'sebze',cost:52,price:148,cap:45,al:[],veg:1,heavy:.3},
+  {id:'somon',n:'Fırında Somon',g:'balik',cost:150,price:210,cap:20,al:['balık'],veg:0,heavy:.4},
+  {id:'manti',n:'Kıymalı Mantı',g:'hamur',cost:70,price:140,cap:50,al:['gluten','süt'],veg:0,heavy:.8},
+  {id:'taze',n:'Zeytinyağlı Taze Fasulye',g:'sebze',cost:38,price:120,cap:35,al:[],veg:1,heavy:.2},
+  {id:'kuru',n:'Etli Kuru Fasulye',g:'bakliyat',cost:68,price:145,cap:0,al:[],veg:0,heavy:.8},
+  {id:'sote',n:'Tavuk Sote',g:'tavuk',cost:76,price:160,cap:0,al:[],veg:0,heavy:.5},
+  {id:'karni',n:'Karnıyarık',g:'et',cost:82,price:165,cap:0,al:[],veg:0,heavy:.7},
+  {id:'hunkar',n:'Hünkar Beğendi',g:'et',cost:120,price:195,cap:0,al:['süt'],veg:0,heavy:.8}
+];
+const PREP=D.filter(d=>d.cap>0);
+const P=[
+  {id:'mehmet',n:'Mehmet',role:'Üretim, vardiya',pref:{et:.95,tavuk:.6,sebze:.25,balik:.35,hamur:.85,bakliyat:.8},light:0,veg:0,al:[],note:'Vardiyalı üretim çalışanı. Geçmiş seçimleri doyurucu, etli yemeklerde yoğun.'},
+  {id:'ayse',n:'Ayşe',role:'Kalite',pref:{et:.4,tavuk:.7,sebze:.85,balik:.8,hamur:.35,bakliyat:.5},light:.6,veg:0,al:[],note:'Ofis çalışanı. Geçmişte hafif ve sebzeli yemekleri seçmiş.'},
+  {id:'elif',n:'Elif',role:'Ar-Ge',pref:{et:.7,tavuk:.75,sebze:.6,balik:.7,hamur:.6,bakliyat:.5},light:.2,veg:0,al:['gluten'],note:'Gluten hassasiyeti kayıtlı: sert kısıt, puanla aşılmaz.'},
+  {id:'can',n:'Can',role:'Yeni, 1. gün',pref:{},light:.27,veg:0,al:[],note:'Geçmişi yok. Bölüm ortalamasıyla başlar, "istemem" sebepleriyle öğrenir.'}
+];
+for(const g in GL)P[3].pref[g]=+((P[0].pref[g]+P[1].pref[g]+P[2].pref[g])/3).toFixed(2);
+const PRE={Dengeli:{pref:35,uyum:20,mal:20,talep:25},'Maliyet odaklı':{pref:20,uyum:15,mal:45,talep:20},'Memnuniyet odaklı':{pref:55,uyum:20,mal:5,talep:20}};
+const WL={pref:'Geçmiş tercih',uyum:'Menü uyumu',mal:'Maliyet',talep:'Talep dengesi'};
+const W={...PRE.Dengeli};
+const zero=()=>Object.fromEntries(D.map(d=>[d.id,0]));
+let taken=zero(),cur=0,running=false;
+const adj={};P.forEach(p=>adj[p.id]={g:{},light:0,hide:{}});
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const pct=x=>Math.round(x*100);
+const $=i=>document.getElementById(i);
+
+function elim(d,p,tk,a){
+  const r=[];
+  const past=PAST.find(x=>x[1]===d.n);if(past)r.push(`${past[0]} günü verildi, tekrar olur`);
+  if(d.g==='bakliyat')r.push('mercimek çorbasıyla aynı gün bakliyat');
+  if(!past&&!d.cap)r.push('bugün hazırlanmadı');
+  if(p.veg&&!d.veg)r.push('vejetaryen değil');
+  const al=d.al.filter(x=>p.al.includes(x));if(al.length)r.push(`${al.join(', ')} hassasiyeti`);
+  if(d.cap&&tk[d.id]>=d.cap)r.push('tükendi');
+  if(a&&a.hide[d.id])r.push('bugün istemiyor');
+  return r;
+}
+function score(d,p,tk,a,w){
+  const pref=clamp((p.pref[d.g]??.5)+((a&&a.g[d.g])||0)-(p.light+((a&&a.light)||0))*d.heavy*.5);
+  let uyum=1;const un=[];
+  if(d.g===MAIN.g){uyum-=.35;un.push('ana yemekle aynı protein')}
+  if(d.g==='hamur'){uyum-=.4;un.push('pilavla çift karbonhidrat')}
+  const eff=(d.cost-MAIN.cost)/MAIN.cost,mal=clamp(.5-eff);
+  const rem=d.cap-tk[d.id],talep=clamp(rem/d.cap);
+  const tw=(w.pref+w.uyum+w.mal+w.talep)||1;
+  return {pref,uyum,mal,talep,eff,rem,un,total:(w.pref*pref+w.uyum*uyum+w.mal*mal+w.talep*talep)/tw};
+}
+function rank(p,tk,a,w){
+  const ok=[],out=[];
+  for(const d of D){const r=elim(d,p,tk,a);if(r.length)out.push({d,r});else ok.push({d,s:score(d,p,tk,a,w)})}
+  ok.sort((x,y)=>y.s.total-x.s.total);
+  return {ok,out};
+}
+function why(s){
+  const t=[];
+  if(s.pref>=.7)t.push(`geçmiş tercihlerle %${pct(s.pref)} uyumlu`);else if(s.pref<.45)t.push('tercihlere zayıf uyum');
+  t.push(s.uyum===1?'günün menüsüyle dengeli':s.un.join(', '));
+  if(s.eff<=-.1)t.push(`maliyeti %${pct(-s.eff)} düşük`);else if(s.eff>=.1)t.push(`maliyeti %${pct(s.eff)} yüksek`);
+  if(s.talep<.3)t.push(`az kaldı, ${s.rem} porsiyon`);
+  const x=t.join(', ');return x[0].toLocaleUpperCase('tr')+x.slice(1)+'.';
+}
+
+// --- render ---
+$('day').innerHTML=DAY.map(([n,m])=>`<span class="${m||''}">${n}</span>`).join('');
+$('past').innerHTML=PAST.map(([g,n])=>`<span>${g} · ${n}</span>`).join('');
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-pre="${k}">${k}</button>`).join('');
+$('ws').innerHTML=Object.keys(WL).map(k=>`<label class="w"><span>${WL[k]}</span><input type="range" min="0" max="60" id="w-${k}" data-w="${k}" value="${W[k]}"><output id="o-${k}">${W[k]}</output></label>`).join('');
+
+function renderProf(){
+  $('prof').innerHTML=P.map((p,i)=>`<button class="${i===cur?'on':''}" data-p="${i}">${p.n} · ${p.role}</button>`).join('');
+  $('pnote').textContent=P[cur].note;
+}
+function renderAlts(){
+  const p=P[cur],{ok,out}=rank(p,taken,adj[p.id],W);
+  $('cnt').textContent=`${ok.length} uygun aday · ${out.length} elendi`;
+  $('alts').innerHTML=ok.slice(0,3).map(({d,s},i)=>`
+  <article class="alt ${i?'':'best'}">
+    <div class="top"><div><h4>${d.n}${i?'':'<span class="badge">Önerilen</span>'}</h4><span class="price">${d.price} TL</span></div>
+    <div class="score">${pct(s.total)}<small>uygunluk</small></div></div>
+    <p class="why">${why(s)}</p>
+    <div class="ind">
+      <div><small>Geçmiş tercih</small><b>%${pct(s.pref)}</b></div>
+      <div><small>Menü uyumu</small><b class="${s.uyum===1?'g':'r'}">${s.uyum===1?'Uygun':'Zayıf'}</b></div>
+      <div><small>Maliyet etkisi</small><b class="${s.eff<0?'g':'r'}">${s.eff<0?'−':'+'}%${Math.abs(pct(s.eff))}</b></div>
+      <div><small>Kalan porsiyon</small><b class="${s.talep<.3?'r':''}">${s.rem}</b></div>
+    </div>
+    <div class="btns"><button class="pick" data-pick="${d.id}">Seç</button><button data-no="${d.id}">İstemem</button></div>
+    <div class="nos" id="no-${d.id}" hidden>
+      <button data-r="sev" data-id="${d.id}">${GL[d.g][0].toLocaleUpperCase('tr')+GL[d.g].slice(1)} sevmem</button>
+      <button data-r="agir" data-id="${d.id}">Ağır gelir</button>
+      <button data-r="bugun" data-id="${d.id}">Bugün istemem</button>
+    </div>
+  </article>`).join('')||'<p class="note">Uygun alternatif kalmadı. Ana yemek servis edilir.</p>';
+  $('more').textContent=ok.length>3?'Diğer uygun: '+ok.slice(3).map(({d,s})=>`${d.n} (${pct(s.total)})`).join(', '):'';
+  $('esum').textContent=`Elenenler ve sebebi (${out.length})`;
+  $('elist').innerHTML=out.map(({d,r})=>`<li><b>${d.n}</b>: ${r.join(', ')}</li>`).join('');
+}
+function renderStock(){
+  $('stock').innerHTML=PREP.map(d=>{const rem=d.cap-taken[d.id],f=rem/d.cap;
+    return `<div class="st"><span>${d.n}</span><span>${rem}/${d.cap}</span><div class="bar"><i class="${f<.25?'low':''}" style="width:${pct(f)}%"></i></div></div>`}).join('');
+}
+const render=()=>{renderProf();renderAlts();renderStock()};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+
+// --- simülasyon ---
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function people(n){
+  const r=mulberry(2026),mix=[.4,.25,.15,.2],out=[];
+  for(let i=0;i<n;i++){
+    let x=r(),k=0;while(x>mix[k]&&k<3){x-=mix[k];k++}
+    const p=P[k],tp={};for(const g in GL)tp[g]=clamp(p.pref[g]+(r()-.5)*.3);
+    out.push({p,tp,sw:r()<.5,noise:D.map(()=>(r()-.5)*.2)});
+  }
+  return out;
+}
+const own=(c,d)=>clamp(c.tp[d.g]-c.p.light*d.heavy*.5);
+function choose(c,list){
+  let best=null,bv=-1;
+  for(const d of list){if(d.al.some(a=>c.p.al.includes(a)))continue;const v=own(c,d)+c.noise[D.indexOf(d)];if(v>bv){bv=v;best=d}}
+  return best;
+}
+// stat: sabah bir kez hesaplanan kişisel öneri, talep dengesi yok, stok güncellenmez
+function step(c,tk,m,dynamic){
+  if(!c.sw)return;
+  const list=dynamic?rank(c.p,tk,null,W).ok.slice(0,3).map(x=>x.d)
+    :rank(c.p,zero(),null,{...W,talep:0}).ok.slice(0,3).map(x=>x.d);
+  const d=choose(c,list);
+  if(!d||tk[d.id]>=d.cap){m.unmet++;return}
+  tk[d.id]++;m.served++;m.sat+=own(c,d);
+}
+function metrics(tk,m){
+  const fire=PREP.reduce((s,d)=>s+(d.cap-tk[d.id])*d.cost,0);
+  return {unmet:m.unmet,out:PREP.filter(d=>tk[d.id]>=d.cap).length,fire,sat:m.served?pct(m.sat/m.served):0};
+}
+function runStatic(ps){const tk=zero(),m={unmet:0,served:0,sat:0};ps.forEach(c=>step(c,tk,m,false));return metrics(tk,m)}
+const tl=n=>n.toLocaleString('tr-TR');
+function renderCmp(b,s){
+  const rows=[['Seçtiği yemeği alamayan','kişi',b.unmet,s.unmet],['Tükenen alternatif','yemek',b.out,s.out],['Fire: artan porsiyon maliyeti','TL',b.fire,s.fire],['Seçilen yemeğe tercih uyumu','%',b.sat,s.sat]];
+  const dF=b.fire?Math.round((b.fire-s.fire)/b.fire*100):0;
+  $('cmp').innerHTML=`<p class="head">Talep dengesiyle fire <b>%${dF}</b> azaldı, yemeğini alamayan çalışan <b>${b.unmet} → ${s.unmet}</b>.</p>`+
+  rows.map(([l,u,x,y])=>{const mx=Math.max(x,y)||1;return `<div class="c"><div class="l"><span>${l}</span><span>${u}</span></div>
+    <div class="row"><span>Sabit öneri</span><i style="width:${x/mx*100}%"></i><b>${tl(x)}</b></div>
+    <div class="row m"><span>Menü Şefi</span><i style="width:${y/mx*100}%"></i><b>${tl(y)}</b></div></div>`}).join('')+
+  `<p class="note">Sabit öneri: sabah hesaplanan kişisel liste, stok ve talep dengesi yok. Simülasyon sentetiktir: 500 çalışan, yarısı alternatife geçer.</p>`;
+}
+function simulate(){
+  if(running)return;running=true;
+  taken=zero();$('cmp').innerHTML='';
+  const ps=people(500),base=runStatic(ps),m={unmet:0,served:0,sat:0};let i=0;
+  const tick=()=>{
+    for(let k=0;k<10&&i<ps.length;k++,i++)step(ps[i],taken,m,true);
+    $('prog').textContent=`Simülasyon: ${i}/500 çalışan · ${m.served} alternatif seçimi`;
+    renderAlts();renderStock();
+    if(i<ps.length)setTimeout(tick,40);else{running=false;renderCmp(base,metrics(taken,m))}
+  };
+  tick();
+}
+
+// --- olaylar ---
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p){cur=+b.dataset.p;render()}
+  else if(b.dataset.pick){const d=D.find(x=>x.id===b.dataset.pick);taken[d.id]++;render();toast(`${d.n} seçildi · mutfak stoku güncellendi`)}
+  else if(b.dataset.no){{const n=$('no-'+b.dataset.no);n.hidden=!n.hidden}}
+  else if(b.dataset.r){
+    const p=P[cur],a=adj[p.id],d=D.find(x=>x.id===b.dataset.id);
+    if(b.dataset.r==='sev'){a.g[d.g]=(a.g[d.g]||0)-.3;toast(`Öğrenildi: ${p.n} · ${GL[d.g]} tercihi −0,3`)}
+    else if(b.dataset.r==='agir'){a.light+=.25;toast(`Öğrenildi: ${p.n} · ağır yemek cezası arttı`)}
+    else{a.hide[d.id]=1;toast(`${d.n} bugün ${p.n} için gizlendi`)}
+    renderAlts();
+  }
+  else if(b.dataset.pre){Object.assign(W,PRE[b.dataset.pre]);for(const k in W){$('w-'+k).value=W[k];$('o-'+k).textContent=W[k]}renderAlts()}
+  else if(b.id==='sim')simulate();
+  else if(b.id==='rst'&&!running){taken=zero();P.forEach(p=>adj[p.id]={g:{},light:0,hide:{}});$('cmp').innerHTML='';$('prog').textContent='';render()}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;W[k]=+e.target.value;$('o-'+k).textContent=W[k];renderAlts()});
+render();
+}
+</script>
+</body>
+</html>
