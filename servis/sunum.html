@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koloni · Sunum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111110;--card:#1b1b19;--line:#2f2e2a;--ink:#F4F2EC;--mute:#a9a59b;--gold:#F2B632;--bad:#E5664D}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:clamp(17px,1.6vw,24px)/1.45 'DM Sans',system-ui,sans-serif}
+.deck{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}
+section{height:100vh;scroll-snap-align:start;padding:6vh 7vw;display:flex;flex-direction:column;justify-content:center;gap:3vh;position:relative}
+h1,h2,h3,.big{font-family:Nunito,system-ui,sans-serif;font-weight:900;margin:0;line-height:1.05}
+h1{font-size:clamp(44px,7vw,104px)}
+h2{font-size:clamp(30px,4.2vw,60px);max-width:22ch}
+h3{font-size:clamp(20px,2vw,30px);color:var(--gold);margin-bottom:.4em}
+p{margin:0;max-width:60ch}
+.mute{color:var(--mute)}
+.gold{color:var(--gold)}
+.mark{width:64px;height:64px;border-radius:18px;background:var(--gold);color:#111110;display:grid;place-items:center;font:900 36px Nunito}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2.4vw}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.2em}
+.box p{color:var(--mute)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2.4vw}
+.big{font-size:clamp(48px,6.5vw,96px);color:var(--gold)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1em;font-size:clamp(13px,1.25vw,19px);overflow-x:auto;margin:0}
+.flow{display:flex;gap:1vw;flex-wrap:wrap;align-items:center;font-family:Nunito;font-weight:900;font-size:clamp(22px,2.6vw,38px)}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.3em .7em}
+.flow i{font-style:normal;color:var(--gold)}
+a.btn{display:inline-block;background:var(--gold);color:#111110;text-decoration:none;font:800 clamp(18px,1.6vw,24px) Nunito;border-radius:14px;padding:.6em 1.2em;align-self:flex-start}
+.foot{position:absolute;left:7vw;right:7vw;bottom:3vh;display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+ul{margin:0;padding-left:1.1em;max-width:60ch}li{margin:.3em 0}
+li b{color:var(--ink)}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.6vw}
+.road div{border-top:4px solid var(--gold);background:var(--card);border-radius:0 0 16px 16px;padding:1em}
+.road b{font-family:Nunito;font-weight:900;font-size:1.15em;display:block}
+.road span{color:var(--mute)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section>
+  <div class="mark">K</div>
+  <h1>Koloni</h1>
+  <p style="font-size:1.25em">Personel servis rotalarını karınca kolonisiyle kuran, adres değişince <span class="gold">milisaniyede uyum sağlayan</span> rota platformu.</p>
+  <p class="mute">DevFest Bursa 2026 ideathon · Akıllı servis rotaları</p>
+  <div class="foot"><span>Ali Andaç Erdaş</span><span>→ ile ilerle</span></div>
+</section>
+
+<section>
+  <h2>Adres her değiştiğinde rota elle yeniden çiziliyor.</h2>
+  <div class="cols">
+    <div class="box"><h3>Değişen adres</h3><p>Taşınan, yeni başlayan, ayrılan personel. Liste her hafta değişiyor.</p></div>
+    <div class="box"><h3>Elle düzenleme</h3><p>Yeni adres en yakın servise sıkıştırılıyor. Rota uzuyor, araçlar dengesizleşiyor.</p></div>
+    <div class="box"><h3>Gizli kısıtlar</h3><p>Koltuk sayısı, ilk binenin yolculuk süresi, durak sırası aynı anda tutulmalı.</p></div>
+    <div class="box"><h3>Fazla araç</h3><p>Her fazladan servis aracı her gün yakıt, şoför ve kira demek.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Karıncalar en iyi yolu birlikte bulur.</h2>
+  <div class="flow"><span>Durak</span><i>→</i><span>Karıncalar</span><i>→</i><span>Feromon</span><i>→</i><span>Hafıza</span></div>
+  <ul>
+    <li><b>Durak:</b> her adres en fazla 600 m yürüme mesafesindeki durağa bağlanır.</li>
+    <li><b>Karıncalar:</b> her biri koltuk ve süre kısıtına uyan eksiksiz bir plan kurar, yakın ve izi güçlü yolu seçmeye yatkındır.</li>
+    <li><b>Feromon:</b> iyi planların yolları güçlenir, kötülerinki buharlaşır. Yerel arama (2-opt, durak taşıma) her planı cilalar.</li>
+    <li><b>Hafıza:</b> adres değişince sıfırdan başlanmaz. Feromon matrisi önceki çözümün hafızasıdır.</li>
+  </ul>
+  <pre>P(i→j) = τᵢⱼ^α · ηᵢⱼ^β / Σ τᵢₖ^α · ηᵢₖ^β      η = 1/mesafe
+τᵢⱼ ← (1 − ρ) · τᵢⱼ + 1 / L_en iyi            Amaç: km + 15 km × araç</pre>
+</section>
+
+<section>
+  <h2>Daha az araç, daha kısa yol, değişikliğe anında cevap.</h2>
+  <div class="nums">
+    <div><div class="big">6 → 4</div><p class="mute">servis aracı, elle planlamaya göre</p></div>
+    <div><div class="big">−%22</div><p class="mute">toplam güzergâh (103,7 → 81,3 km)</p></div>
+    <div><div class="big">&lt;1 ms</div><p class="mute">adres değişince ilk geçerli rota, ~20 ms'de optimize</p></div>
+  </div>
+  <p class="mute">Sentetik senaryo: 65 personel, 39 durak, 18 koltuklu araç, en fazla 55 dk yolculuk. 15 rastgele değişiklikte elle ekleme ortalama 93,8 km'ye çıktı, koloni 83,8 km'ye indirdi.</p>
+  <a class="btn" href="index.html">Canlı demoyu aç</a>
+</section>
+
+<section>
+  <h2>Pilot için gereken: servis listesi ve adresler.</h2>
+  <div class="road">
+    <div><b>Pilot</b><span>Mevcut servis listesi. Gerçek yol mesafesi ve süresi için yol ağı servisi (OSRM ya da Google Routes).</span></div>
+    <div><b>Personel uygulaması</b><span>Adres değişikliği ve "yarın binmiyorum" bildirimi. Ertesi günün rotası gece güncellenir.</span></div>
+    <div><b>Vardiya ve trafik</b><span>Sabah ve akşam ayrı plan. Saatlik trafik verisiyle süre kısıtı gerçekçileşir.</span></div>
+  </div>
+  <p>Kişisel veri en aza: rota ekranında ev adresi değil <span class="gold">durak</span> görünür.</p>
+  <div class="foot"><span>Koloni · Akıllı servis rotaları</span><span>Teşekkürler</span></div>
+</section>
+
+</main>
+<script>
+{
+const deck=document.getElementById('deck'),S=[...deck.children];
+const go=d=>{const h=deck.clientHeight,i=Math.round(deck.scrollTop/h)+d;S[Math.max(0,Math.min(S.length-1,i))].scrollIntoView({behavior:'smooth'})};
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
+}
+</script>
+</body>
+</html>

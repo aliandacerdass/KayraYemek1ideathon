@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koloni · Akıllı servis rotaları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111110;--card:#1b1b19;--card2:#232320;--line:#2f2e2a;--ink:#F4F2EC;--mute:#a9a59b;--gold:#F2B632;--ok:#7BC47F;--bad:#E5664D}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.big{font-family:Nunito,system-ui,sans-serif;font-weight:900;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:10px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--gold);display:grid;place-items:center;color:#111110;font:900 17px Nunito}
+.logo{font-size:22px}
+.sub{color:var(--mute);font-size:14px}
+.pill{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:20px;padding:22px 0 36px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.maphead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.maphead h2{font-size:20px}
+.hint{color:var(--mute);font-size:14px}
+svg#map{width:100%;height:auto;display:block;border-radius:14px;background:#151513;cursor:crosshair;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats div{background:var(--card2);border-radius:14px;padding:10px 12px}
+.stats small{display:block;color:var(--mute);font-size:13px}
+.stats b{font:900 26px Nunito}
+.vs{margin:12px 0 0;font-size:15px;line-height:1.45}
+.vs b{color:var(--gold)}
+.side h3{font-size:16px;margin:18px 0 8px}
+.btns{display:grid;gap:8px}
+.btns button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:none;padding:0 14px;text-align:left}
+.btns .go{background:var(--gold);color:#111110;border:0;font:800 16px Nunito;text-align:center}
+.btns button:disabled{opacity:.5;cursor:wait}
+.w{display:grid;grid-template-columns:8em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px}
+.w input{accent-color:var(--gold);width:100%;height:32px}
+.w output{text-align:right;color:var(--gold);font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px}
+.chk input{accent-color:var(--gold);width:18px;height:18px}
+#spark{width:100%;height:56px;display:block}
+.prog{color:var(--mute);font-size:13px;display:flex;justify-content:space-between}
+.routes{display:grid;gap:6px;font-size:14px}
+.routes div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center}
+.routes i{width:14px;height:14px;border-radius:4px}
+.routes span:last-child{color:var(--mute)}
+.cmp{margin-top:6px}
+.cmp .head{font-size:15px;margin:0 0 10px}
+.cmp .head b{color:var(--gold)}
+.t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1fr);gap:6px 10px;font-size:14px}
+.t>span:nth-child(-n+3){color:var(--mute);font-size:12px}
+.t b{font-weight:500}.t b.m{color:var(--gold);font-weight:700}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.how{border-top:1px solid var(--line);padding:40px 0}
+.how h2{font-size:clamp(26px,3.5vw,36px);margin-bottom:22px;max-width:30ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.cols h3{font-size:19px;color:var(--gold);margin-bottom:6px}
+.cols p{margin:0;color:var(--mute)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto;font-size:14px;margin:22px 0 0}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:22px}
+.road div{border-top:3px solid var(--gold);background:var(--card);border-radius:0 0 14px 14px;padding:14px}
+.road b{display:block;font-family:Nunito;font-weight:900;font-size:17px}
+.road span{color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:13px;padding:0 0 40px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#111110;border-radius:12px;padding:10px 16px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="mark">K</div>
+  <div><div class="logo">Koloni</div><div class="sub">Akıllı servis rotaları · karınca kolonisi optimizasyonu · DevFest Bursa 2026 ideathon önerisi</div></div>
+  <span class="pill">Demo · sentetik harita ve adresler</span>
+</div></header>
+
+<main class="wrap grid">
+  <section class="card">
+    <div class="maphead"><h2>Sabah servis planı</h2><span class="hint">Haritaya tıkla: yeni personel adresi ekle</span></div>
+    <svg id="map" viewBox="0 0 200 130" role="img" aria-label="Servis rotaları haritası"></svg>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <aside class="card side">
+    <div class="stats">
+      <div><small>Servis aracı</small><b id="sVeh">–</b></div>
+      <div><small>Toplam güzergâh</small><b id="sKm">–</b></div>
+      <div><small>En uzun yolculuk</small><b id="sRide">–</b></div>
+      <div><small>Koltuk doluluğu</small><b id="sFill">–</b></div>
+    </div>
+    <p class="vs" id="vs"></p>
+
+    <h3>Koloni</h3>
+    <svg id="spark" viewBox="0 0 300 56" preserveAspectRatio="none" aria-label="İyileşme eğrisi"></svg>
+    <div class="prog"><span id="it">–</span><span id="ms"></span></div>
+
+    <h3>Değişiklik</h3>
+    <div class="btns">
+      <button id="chg">5 adres değişikliği uygula</button>
+      <button class="go" id="run">Karıncaları sıfırdan sal</button>
+    </div>
+    <div class="cmp" id="cmp"></div>
+
+    <h3>Kısıtlar</h3>
+    <label class="w"><span>Araç kapasitesi</span><input type="range" id="cap" min="14" max="27" value="18"><output id="oCap">18</output></label>
+    <label class="w"><span>Azami yolculuk</span><input type="range" id="maxt" min="35" max="75" step="5" value="55"><output id="oMax">55 dk</output></label>
+    <label class="chk"><input type="checkbox" id="pher" checked> Feromon izlerini göster</label>
+
+    <h3>Araçlar</h3>
+    <div class="routes" id="routes"></div>
+  </aside>
+</main>
+
+<section class="how"><div class="wrap">
+  <h2>Karıncalar en iyi yolu birlikte bulur, adres değişince hafızadan devam eder.</h2>
+  <div class="cols">
+    <div><h3>Durak</h3><p>Her adres en fazla 600 m yürüme mesafesindeki durağa bağlanır. Rota ekranında ev adresi değil durak görünür.</p></div>
+    <div><h3>Karıncalar</h3><p>Her karınca araç kapasitesine ve azami yolculuk süresine uyarak eksiksiz bir plan kurar. Yakın ve feromonu güçlü yolu seçme olasılığı yüksektir.</p></div>
+    <div><h3>Feromon</h3><p>İyi planların yolları güçlenir, kötülerinki buharlaşır. Her planı yerel arama düzeltir: 2-opt araç içi sırayı, taşıma hamlesi duraklar arası dağılımı.</p></div>
+    <div><h3>Dinamik</h3><p>Adres değişince sıfırdan başlanmaz. Yeni durak milisaniyede en ucuz yere eklenir, koloni eski feromon hafızasıyla iyileştirir ve mevcut planı korur: bir adres değişti diye herkesin servisi değişmez.</p></div>
+  </div>
+  <pre>Seçim olasılığı  P(i→j) = τᵢⱼ^α · ηᵢⱼ^β / Σₖ τᵢₖ^α · ηᵢₖ^β        η = 1 / mesafe,  α = 1,  β = 3
+Feromon          τᵢⱼ ← (1 − ρ) · τᵢⱼ + 1 / L_en iyi                 ρ = 0,1  (MAX-MIN sınırlı)
+Amaç             Σ güzergâh km + 15 km × araç sayısı
+Kısıt            durak yükü ≤ koltuk,  ilk binenin yolculuğu ≤ azami süre</pre>
+  <div class="road">
+    <div><b>Pilot</b><span>Mevcut servis listesi ve adresler. Gerçek yol mesafesi ve süresi için yol ağı servisi (OSRM ya da Google Routes).</span></div>
+    <div><b>Personel uygulaması</b><span>Adres değişikliği ve "yarın binmiyorum" bildirimi. Ertesi günün rotası gece kendiliğinden güncellenir.</span></div>
+    <div><b>Vardiya ve trafik</b><span>Sabah ve akşam vardiyası için ayrı plan. Saatlik trafik verisiyle süre kısıtı gerçekçileşir.</span></div>
+  </div>
+</div></section>
+<footer class="wrap">DevFest Bursa 2026 ideathonu için hazırlanmış demodur. Harita şematiktir, adresler sentetiktir, mesafe düz çizgi × 1,3 yol katsayısıyla hesaplanır.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const mul=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const WK=20,HK=13,SC=10,ROAD=1.3,SPEED=32/60,DWELL=1,WALK=.6,VEH=15,RHO=.1,ALPHA=1,BETA=3,ANTS=20,M=400,K=30;
+const COLORS=['#F2B632','#5BC0EB','#E5664D','#7BC47F','#B39DDB','#F49AC2','#9FD8CB','#FFD6A5'];
+const DEPOT={x:9.4,y:7.6};
+const AREAS=[{n:'Görükle',x:2.6,y:9.6,s:.9,k:9},{n:'Nilüfer',x:5.8,y:10,s:.9,k:12},{n:'Mudanya yolu',x:6.6,y:2.4,s:.8,k:6},{n:'Osmangazi',x:11.2,y:3.8,s:1,k:13},{n:'Yıldırım',x:14.8,y:6,s:.9,k:12},{n:'Gürsu',x:18,y:3.2,s:.7,k:7},{n:'Kestel',x:17.4,y:10.4,s:.8,k:6}];
+let CAP=18,MAXT=55;
+const $=i=>document.getElementById(i);
+const fmt=(x,d=1)=>x.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cx=x=>Math.max(.3,Math.min(WK-.3,x)),cy=y=>Math.max(.3,Math.min(HK-.3,y));
+
+// --- personel ve duraklar ---
+let rng=mul(7),people=[],stops=[],nextStop=1,nextPerson=1;
+const gauss=()=>{let u=0;while(!u)u=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng())};
+function assign(p){
+  let best=null,bd=WALK;
+  for(const s of stops){const d=Math.hypot(p.x-s.x,p.y-s.y);if(d<bd&&s.ppl.length<CAP){bd=d;best=s}}
+  if(!best){if(nextStop>=M)return false;best={id:nextStop++,x:p.x,y:p.y,ppl:[]};stops.push(best)}
+  best.ppl.push(p.id);p.stop=best.id;return true;
+}
+function unassign(p){const s=stops.find(s=>s.id===p.stop);if(!s)return;s.ppl=s.ppl.filter(i=>i!==p.id);if(!s.ppl.length)stops=stops.filter(x=>x!==s)}
+function init(){
+  rng=mul(7);people=[];stops=[];nextStop=1;nextPerson=1;
+  for(const a of AREAS)for(let i=0;i<a.k;i++)people.push({id:nextPerson++,x:cx(a.x+gauss()*a.s),y:cy(a.y+gauss()*a.s*.8),stop:0});
+  people.forEach(assign);
+  for(const s of stops){const ps=people.filter(p=>p.stop===s.id);s.x=ps.reduce((a,p)=>a+p.x,0)/ps.length;s.y=ps.reduce((a,p)=>a+p.y,0)/ps.length}
+}
+
+// --- problem ---
+function problem(){
+  const ids=[0,...stops.map(s=>s.id)],P=[DEPOT,...stops],n=ids.length,D=new Float64Array(n*n),ix=new Int32Array(M).fill(-1);
+  ids.forEach((id,i)=>ix[id]=i);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)D[i*n+j]=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y)*ROAD;
+  return {ids,P,n,D,ix,dem:[0,...stops.map(s=>s.ppl.length)]};
+}
+function evalR(routes,pr){
+  let km=0,mr=0,over=0;
+  const rs=routes.map(r=>{let d=pr.D[r[0]],l=pr.dem[r[0]];for(let i=1;i<r.length;i++){d+=pr.D[r[i-1]*pr.n+r[i]];l+=pr.dem[r[i]]}
+    const ride=d/SPEED+r.length*DWELL;km+=d;mr=Math.max(mr,ride);if(l>CAP)over+=l-CAP;if(ride>MAXT)over+=ride-MAXT;return {d,l,ride}});
+  return {km,veh:routes.length,mr,rs,cost:km+VEH*routes.length+over*50};
+}
+const toIdx=(rid,pr)=>rid.map(r=>r.map(id=>pr.ix[id]));
+const toIds=(rx,pr)=>rx.map(r=>r.map(i=>pr.ids[i]));
+// elle planlama: hep en yakın uygun durağa git
+function nearest(pr){
+  const {n,D,dem}=pr,left=new Uint8Array(n).fill(1);left[0]=0;let rem=n-1;const routes=[];
+  while(rem){let r=[],cur=0,load=0,t=0;
+    for(;;){let bj=-1,bd=Infinity;
+      for(let j=1;j<n;j++)if(left[j]&&load+dem[j]<=CAP&&t+D[cur*n+j]/SPEED+DWELL<=MAXT&&D[cur*n+j]<bd){bd=D[cur*n+j];bj=j}
+      if(bj<0){if(!r.length){for(let j=1;j<n;j++)if(left[j]){bj=j;break}}else break}
+      r.push(bj);left[bj]=0;rem--;load+=dem[bj];t+=D[cur*n+bj]/SPEED+DWELL;cur=bj;if(!rem)break}
+    routes.push(r)}
+  return routes;
+}
+function twoOpt(r,D,n){
+  const a=[0,...r];let imp=true;
+  while(imp){imp=false;
+    for(let i=1;i<a.length-1;i++)for(let j=i+1;j<a.length;j++){
+      const A=a[i-1],B=a[i],C=a[j],E=j+1<a.length?a[j+1]:-1;
+      const before=D[A*n+B]+(E>=0?D[C*n+E]:0),after=D[A*n+C]+(E>=0?D[B*n+E]:0);
+      if(after<before-1e-9){let x=i,y=j;while(x<y){const t=a[x];a[x]=a[y];a[y]=t;x++;y--}imp=true}
+    }}
+  return a.slice(1);
+}
+// durağı başka araca taşımak toplamı düşürüyorsa taşı (araç boşalırsa araç da düşer)
+function relocate(rx,pr){
+  let routes=rx.map(r=>r.slice()),imp=true;
+  const rc=r=>r.length?evalR([r],pr).cost:0;
+  while(imp){imp=false;
+    outer:for(let a=0;a<routes.length;a++)for(let i=0;i<routes[a].length;i++){
+      const s=routes[a][i],ra=routes[a].filter((_,k)=>k!==i),gain=rc(routes[a])-rc(ra);
+      for(let b=0;b<routes.length;b++){if(b===a)continue;const cb=rc(routes[b]);
+        for(let k=0;k<=routes[b].length;k++){const nb=routes[b].slice();nb.splice(k,0,s);const e=evalR([nb],pr);
+          if(e.rs[0].l>CAP||e.rs[0].ride>MAXT)continue;
+          if(e.cost-cb<gain-1e-9){routes[a]=ra;routes[b]=nb;routes=routes.filter(r=>r.length);imp=true;break outer}}}}
+  }
+  return routes.map(r=>twoOpt(r,pr.D,pr.n));
+}
+// yeni duraklar: en ucuz uygun yere ekle (elle ekleme de budur)
+function repair(rid,pr){
+  const routes=rid.map(r=>r.filter(id=>pr.ix[id]>=0)).filter(r=>r.length);
+  const bad=r=>{const e=evalR([r.map(x=>pr.ix[x])],pr).rs[0];return e.l>CAP||e.ride>MAXT};
+  // kısıtı aşan araçtan, çıkınca en çok km kazandıran durağı çıkar, sonra yeniden yerleştir
+  for(const r of routes)while(r.length>1&&bad(r)){let bi=0,bk=-Infinity;const base=evalR([r.map(x=>pr.ix[x])],pr).km;
+    r.forEach((_,i)=>{const c=r.filter((_,k)=>k!==i),g=base-evalR([c.map(x=>pr.ix[x])],pr).km;if(g>bk){bk=g;bi=i}});r.splice(bi,1)}
+  const have=new Set(routes.flat());
+  for(const id of pr.ids.slice(1)){if(have.has(id))continue;
+    let best=null,bc=Infinity;
+    routes.forEach((r,ri)=>{for(let k=0;k<=r.length;k++){const c=r.slice();c.splice(k,0,id);const e=evalR([c.map(x=>pr.ix[x])],pr);
+      if(e.rs[0].l<=CAP&&e.rs[0].ride<=MAXT){const d=e.km-evalR([r.map(x=>pr.ix[x])],pr).km;if(d<bc){bc=d;best=[ri,k]}}}});
+    if(best)routes[best[0]].splice(best[1],0,id);else routes.push([id]);
+  }
+  return routes;
+}
+
+// --- karınca kolonisi (MAX-MIN Ant System + 2-opt) ---
+function Colony(seed){
+  const c={tau:new Float64Array(M*M),tmax:1,tmin:.01,best:null,bestC:Infinity,hist:[],r:mul(seed),known:new Uint8Array(M)};
+  c.reset=pr=>{c.tmax=1/(RHO*evalR(nearest(pr),pr).cost);c.tmin=c.tmax/(2*pr.n);c.tau.fill(c.tmax);c.known.fill(1);c.best=null;c.bestC=Infinity;c.hist=[]};
+  c.adopt=(pr,rid)=>{for(const id of pr.ids)if(!c.known[id]){for(let k=0;k<M;k++)c.tau[id*M+k]=c.tau[k*M+id]=c.tmax;c.known[id]=1}
+    c.best=rid;c.bestC=evalR(toIdx(rid,pr),pr).cost;c.hist=[c.bestC]};
+  c.forget=id=>{c.known[id]=0};
+  function ant(pr){
+    const {n,D,dem,ids}=pr,left=new Uint8Array(n).fill(1),w=new Float64Array(n);left[0]=0;
+    let rem=n-1,cur=0,load=0,t=0,route=[];const routes=[];
+    while(rem){
+      let sum=0,last=-1;
+      for(let j=1;j<n;j++){w[j]=0;if(!left[j]||load+dem[j]>CAP)continue;const d=D[cur*n+j];if(t+d/SPEED+DWELL>MAXT)continue;
+        w[j]=c.tau[ids[cur]*M+ids[j]]**ALPHA*(1/(d+.05))**BETA;sum+=w[j];last=j}
+      let j=-1;
+      if(!sum){if(route.length){routes.push(route);route=[];cur=0;load=0;t=0;continue}for(let k=1;k<n;k++)if(left[k]){j=k;break}}
+      else{let x=c.r()*sum;for(let k=1;k<n;k++){if(!w[k])continue;x-=w[k];if(x<=0){j=k;break}}if(j<0)j=last}
+      route.push(j);left[j]=0;rem--;load+=dem[j];t+=D[cur*n+j]/SPEED+DWELL;cur=j;
+    }
+    if(route.length)routes.push(route);
+    return routes;
+  }
+  function lay(rx,pr,amt){for(const r of rx){let a=0;for(const b of r){const A=pr.ids[a],B=pr.ids[b];c.tau[A*M+B]+=amt;c.tau[B*M+A]+=amt;a=b}}}
+  c.iter=pr=>{
+    let ib=null,ibc=Infinity;
+    for(let k=0;k<ANTS;k++){const s=ant(pr).map(r=>twoOpt(r,pr.D,pr.n)),v=evalR(s,pr).cost;if(v<ibc){ibc=v;ib=s}}
+    ib=relocate(ib,pr);ibc=evalR(ib,pr).cost;
+    if(ibc<c.bestC){c.bestC=ibc;c.best=toIds(ib,pr)}
+    c.tmax=1/(RHO*c.bestC);c.tmin=c.tmax/(2*pr.n);
+    for(const a of pr.ids)for(const b of pr.ids){const i=a*M+b;c.tau[i]=c.tau[i]*(1-RHO)}
+    lay(ib,pr,1/ibc);lay(toIdx(c.best,pr),pr,1/c.bestC);
+    for(const a of pr.ids)for(const b of pr.ids){const i=a*M+b;c.tau[i]=Math.min(c.tmax,Math.max(c.tmin,c.tau[i]))}
+    c.hist.push(c.bestC);
+  };
+  return c;
+}
+
+// --- çizim ---
+const svg=$('map');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let PR,col=Colony(1),manual,busy=false,showP=true,ms=0,iters=0,flash=new Set();
+function draw(){
+  const pr=PR,S=SC,best=col.best||[];let h='';
+  for(let x=0;x<=WK;x+=2)h+=`<line x1="${x*S}" y1="0" x2="${x*S}" y2="${HK*S}" stroke="#222220" stroke-width=".3"/>`;
+  for(let y=0;y<=HK;y+=2)h+=`<line x1="0" y1="${y*S}" x2="${WK*S}" y2="${y*S}" stroke="#222220" stroke-width=".3"/>`;
+  for(const a of AREAS)h+=`<text x="${a.x*S}" y="${(a.y-a.s*1.6)*S}" fill="#5d5a53" font-size="3.6" text-anchor="middle" font-family="DM Sans">${a.n}</text>`;
+  if(showP){const span=col.tmax-col.tmin||1;
+    for(let i=0;i<pr.n;i++)for(let j=i+1;j<pr.n;j++){const v=(col.tau[pr.ids[i]*M+pr.ids[j]]-col.tmin)/span;if(v<.08)continue;
+      h+=`<line x1="${pr.P[i].x*S}" y1="${pr.P[i].y*S}" x2="${pr.P[j].x*S}" y2="${pr.P[j].y*S}" stroke="#F2B632" stroke-opacity="${(v*.35).toFixed(2)}" stroke-width="${(.3+v*.9).toFixed(2)}"/>`}}
+  const owner={};
+  best.forEach((r,ri)=>{const pts=[DEPOT,...r.map(id=>pr.P[pr.ix[id]])].map(p=>`${(p.x*S).toFixed(1)},${(p.y*S).toFixed(1)}`).join(' ');
+    h+=`<polyline points="${pts}" fill="none" stroke="${COLORS[ri%COLORS.length]}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`;r.forEach(id=>owner[id]=ri)});
+  for(const p of people)h+=`<circle cx="${p.x*S}" cy="${p.y*S}" r=".55" fill="#8a867d"/>`;
+  for(const s of stops){const c=owner[s.id]!==undefined?COLORS[owner[s.id]%COLORS.length]:'#888';
+    h+=`<circle cx="${s.x*S}" cy="${s.y*S}" r="${(1.3+s.ppl.length*.18).toFixed(2)}" fill="${c}" stroke="#111110" stroke-width=".5"/>`;
+    if(flash.has(s.id))h+=`<circle cx="${s.x*S}" cy="${s.y*S}" r="4" fill="none" stroke="#F4F2EC" stroke-width=".6"/>`}
+  h+=`<rect x="${DEPOT.x*S-3}" y="${DEPOT.y*S-3}" width="6" height="6" rx="1.4" fill="#F4F2EC"/><text x="${DEPOT.x*S}" y="${DEPOT.y*S+8}" fill="#F4F2EC" font-size="3.8" font-weight="700" text-anchor="middle" font-family="DM Sans">Fabrika · OSB</text>`;
+  svg.innerHTML=h;
+}
+function stats(){
+  const pr=PR,e=evalR(toIdx(col.best,pr),pr),m=evalR(manual,pr),tot=people.length;
+  $('sVeh').textContent=e.veh;$('sKm').textContent=fmt(e.km)+' km';$('sRide').textContent=Math.round(e.mr)+' dk';$('sFill').textContent='%'+Math.round(tot/(e.veh*CAP)*100);
+  const dk=Math.round((m.km-e.km)/m.km*100);
+  $('vs').innerHTML=`Elle planlama (hep en yakın durağa): ${m.veh} araç · ${fmt(m.km)} km. Koloni: <b>${e.veh} araç · ${fmt(e.km)} km</b>, mesafe <b>%${dk}</b> daha kısa.`;
+  $('routes').innerHTML=col.best.map((r,i)=>`<div><i style="background:${COLORS[i%COLORS.length]}"></i><span>Araç ${i+1} · ${r.length} durak · ${e.rs[i].l}/${CAP} kişi</span><span>${fmt(e.rs[i].d)} km · ${Math.round(e.rs[i].ride)} dk</span></div>`).join('');
+  $('legend').innerHTML=`<span><i style="background:#F4F2EC"></i>Fabrika</span><span><i style="background:#8a867d;border-radius:50%"></i>Personel adresi (${tot})</span><span><i style="background:${COLORS[0]};border-radius:50%"></i>Durak (${stops.length}), renk = araç</span>${showP?'<span><i style="background:rgba(242,182,50,.35)"></i>Feromon izi</span>':''}`;
+  const hs=col.hist;if(hs.length>1){const mx=Math.max(...hs),mn=Math.min(...hs),r=mx-mn||1;
+    $('spark').innerHTML=`<polyline points="${hs.map((v,i)=>`${(i/(hs.length-1)*300).toFixed(1)},${(4+(v-mn)/r*48).toFixed(1)}`).join(' ')}" fill="none" stroke="#F2B632" stroke-width="2" vector-effect="non-scaling-stroke"/>`}
+  $('it').textContent=`${iters} iterasyon · ${ANTS} karınca`;$('ms').textContent=`${fmt(ms,0)} ms hesap`;
+}
+function run(n,done){
+  busy=true;$('run').disabled=$('chg').disabled=true;let left=n;
+  const step=()=>{const t=performance.now();const k=reduce?left:Math.min(2,left);for(let i=0;i<k;i++)col.iter(PR);left-=k;iters+=k;ms+=performance.now()-t;
+    draw();stats();if(left>0)requestAnimationFrame(step);else{busy=false;$('run').disabled=$('chg').disabled=false;flash.clear();draw();done&&done()}};
+  step();
+}
+function fresh(){if(busy)return;PR=problem();manual=nearest(PR);col=Colony(1);col.reset(PR);iters=0;ms=0;$('cmp').innerHTML='';run(120)}
+
+// --- dinamik değişiklik ---
+// eski ve yeni araçları en çok ortak durağa göre eşle, aracı değişen personeli say
+function moved(oldR,newR,pr){
+  const pairs=[];oldR.forEach((a,i)=>newR.forEach((b,j)=>{const s=new Set(b);pairs.push([a.filter(x=>s.has(x)).length,i,j])}));
+  pairs.sort((x,y)=>y[0]-x[0]);const mi=new Map(),uj=new Set();
+  for(const [,i,j] of pairs)if(!mi.has(i)&&!uj.has(j)){mi.set(i,j);uj.add(j)}
+  const where=new Map();newR.forEach((r,j)=>r.forEach(id=>where.set(id,j)));
+  let n=0;oldR.forEach((r,i)=>r.forEach(id=>{if(where.has(id)&&where.get(id)!==mi.get(i))n+=pr.dem[pr.ix[id]]}));
+  return n;
+}
+function changed(label){
+  const old=col.best.map(r=>r.slice()),t0=performance.now();
+  PR=problem();manual=nearest(PR);
+  const rep=repair(col.best,PR),tIns=performance.now()-t0,ins=evalR(toIdx(rep,PR),PR);
+  col.adopt(PR,rep);iters=0;ms=0;
+  const cold=Colony(5);cold.reset(PR);for(let i=0;i<K;i++)cold.iter(PR);const cc=evalR(toIdx(cold.best,PR),PR);
+  toast(label);
+  run(K,()=>{const w=evalR(toIdx(col.best,PR),PR);
+    const rows=[['Elle ekleme',ins,moved(old,rep,PR)],[`Sıfırdan koloni`,cc,moved(old,cold.best,PR)],[`Hafızalı koloni`,w,moved(old,col.best,PR)]];
+    $('cmp').innerHTML=`<p class="head">İlk geçerli rota <b>${fmt(tIns,1)} ms</b>, iyileştirme <b>${fmt(ms,0)} ms</b>.</p>`+
+      `<div class="t"><span></span><span>Plan</span><span>Aracı değişen</span>`+
+      rows.map(([l,e,mv],i)=>`<b class="${i===2?'m':''}">${l}</b><span>${e.veh} araç · ${fmt(e.km)} km</span><span>${mv} kişi</span>`).join('')+`</div>`+
+      `<p class="note">Aynı değişiklik, ${K}'ar iterasyon. Hafızalı koloni eski feromonu ve eski planı kullanır. Amaç: km + 15 km × araç.</p>`});
+}
+function addPerson(x,y){const p={id:nextPerson++,x:cx(x),y:cy(y),stop:0};if(!assign(p))return false;people.push(p);flash.add(p.stop);return true}
+let crng=mul(42);
+$('chg').addEventListener('click',()=>{
+  if(busy)return;
+  for(let i=0;i<3;i++){const p=people[Math.floor(crng()*people.length)],a=AREAS[Math.floor(crng()*AREAS.length)];unassign(p);p.x=cx(a.x+(crng()-.5)*2.4);p.y=cy(a.y+(crng()-.5)*1.8);assign(p);flash.add(p.stop)}
+  for(let i=0;i<2;i++){const a=AREAS[Math.floor(crng()*AREAS.length)];addPerson(a.x+(crng()-.5)*2.4,a.y+(crng()-.5)*1.8)}
+  changed('3 adres değişti, 2 yeni personel eklendi');
+});
+svg.addEventListener('click',e=>{
+  if(busy)return;const r=svg.getBoundingClientRect();
+  if(addPerson((e.clientX-r.left)/r.width*WK,(e.clientY-r.top)/r.height*HK))changed('Yeni personel adresi eklendi');
+});
+$('run').addEventListener('click',fresh);
+$('pher').addEventListener('change',e=>{showP=e.target.checked;draw();stats()});
+for(const [id,o,set,u] of [['cap','oCap',v=>CAP=v,''],['maxt','oMax',v=>MAXT=v,' dk']]){
+  $(id).addEventListener('input',e=>{set(+e.target.value);$(o).textContent=e.target.value+u});
+  $(id).addEventListener('change',()=>{if(!busy)fresh()});
+}
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+init();fresh();
+}
+</script>
+</body>
+</html>
